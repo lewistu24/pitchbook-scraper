@@ -14,10 +14,11 @@ import re
 # Output filename
 OUTPUT_FILE = "pitchbook_data.csv"
 
+TEST_MODE = None
+
 # ============================================================================
 
 DEBUG_MODE = False
-TEST_MODE = None
 
 class PitchbookScraper:
     def __init__(self, driver_path=None, reuse_browser=False):
