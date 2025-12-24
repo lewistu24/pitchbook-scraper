@@ -11,8 +11,8 @@ import re
 # CONFIGURATION - EDIT THESE SETTINGS
 # ============================================================================
 
-# Output filename
-OUTPUT_FILE = "pitchbook_data.csv"
+# Output filename (saved to parent folder)
+OUTPUT_FILE = "../pitchbook_data.csv"
 
 TEST_MODE = None
 
@@ -543,15 +543,20 @@ class PitchbookScraper:
                 traceback.print_exc()
             return self.all_data
     
-    def save_to_csv(self, filename='pitchbook_data.csv'):
+    def save_to_csv(self, filename='../pitchbook_data.csv'):
         """Save scraped data to CSV"""
+        import os
         if not self.all_data:
             print("No data to save")
             return
         
+        # Resolve path relative to script location
+        script_dir = os.path.dirname(os.path.abspath(__file__))
+        output_path = os.path.join(script_dir, filename)
+        
         df = pd.DataFrame(self.all_data)
-        df.to_csv(filename, index=False, encoding='utf-8-sig')
-        print(f"Data saved to {filename}")
+        df.to_csv(output_path, index=False, encoding='utf-8-sig')
+        print(f"Data saved to {output_path}")
         print(f"Shape: {df.shape}")
         return df
     

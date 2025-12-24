@@ -1,14 +1,24 @@
 # Pitchbook Data Scraper
 
-A Python-based web scraper for extracting data from Pitchbook search results tables. Handles virtualized tables with both fixed and scrollable columns, and supports multi-page scraping.
+A Python-based web scraper suite for extracting data from Pitchbook. Includes two scrapers:
+
+1. **Search Results Scraper** (`pitchbook_scraper.py`) - Scrapes company lists from search results
+2. **Deep Dive Scraper** (`company_deep_dive.py`) - Scrapes detailed company profiles
 
 ## Features
 
+### Search Results Scraper
 - **Automated scrolling** to load all rows in virtualized tables
 - **Multi-page support** with automatic pagination
 - **Dual-table extraction** for fixed columns (like index) and scrollable columns
 - **Test mode** for quick validation before full scrapes
 - **CSV export** with proper encoding for special characters
+
+### Deep Dive Scraper
+- **Profile scraping** for detailed company information
+- **Incremental saving** - progress saved after each company
+- **Resume mode** - skip already scraped companies
+- **Extracts**: financials, funding rounds, investors, key people, exit info
 
 ## Requirements
 
@@ -18,9 +28,33 @@ pip install selenium pandas beautifulsoup4
 
 You'll also need Chrome and ChromeDriver installed on your system.
 
-## Configuration
+## Workflow
 
-Edit these settings at the top of the script:
+### Step 1: Scrape Search Results
+
+First, use the search results scraper to get a list of companies:
+
+```bash
+python pitchbook_scraper.py
+```
+
+This creates `pitchbook_data.csv` in the parent folder with company IDs.
+
+### Step 2: Deep Dive on Companies
+
+Then, use the deep dive scraper to get detailed info on each company:
+
+```bash
+python company_deep_dive.py
+```
+
+This reads from `pitchbook_data.csv` and creates `unicorn_deep_dive.csv`.
+
+---
+
+## Search Results Scraper Configuration
+
+Edit settings at the top of `pitchbook_scraper.py`:
 
 ```python
 # Test mode: Set to a number (e.g., 3) to scrape only that many pages
@@ -31,7 +65,7 @@ TEST_MODE = 3
 OUTPUT_FILE = "pitchbook_data.csv"
 ```
 
-## Usage
+## Search Results Scraper Usage
 
 1. **Run the script:**
    ```bash
@@ -51,9 +85,74 @@ OUTPUT_FILE = "pitchbook_data.csv"
    - Navigate through all pages (or the number specified in TEST_MODE)
    - Save results to CSV
 
+---
+
+## Deep Dive Scraper Configuration
+
+Edit settings at the top of `company_deep_dive.py`:
+
+```python
+# Input: CSV from search results scraper
+INPUT_FILE = "../pitchbook_data.csv"
+
+# Output: Detailed company data
+OUTPUT_FILE = "../unicorn_deep_dive.csv"
+
+# Test mode: Set to a number to scrape only that many companies
+TEST_MODE = 5  # Set to None for all companies
+
+# Resume mode: Skip companies already scraped
+# Set to False to force re-scrape all companies
+RESUME_MODE = True
+
+# Debug mode: Keep browser open, verbose output
+DEBUG_MODE = False
+```
+
+## Deep Dive Scraper Usage
+
+1. **Run the script:**
+   ```bash
+   python company_deep_dive.py
+   ```
+
+2. **Login manually** when Chrome opens
+
+3. **Wait for completion** - progress is saved after each company
+
+### Resume vs Full Rescrape
+
+- **Resume mode** (`RESUME_MODE = True`): Skips companies already in output CSV
+- **Full rescrape** (`RESUME_MODE = False`): Deletes existing output and starts fresh
+
+This is useful if you update the scraper logic and need to re-scrape all companies.
+
+### Deep Dive Output Fields
+
+| Field | Description |
+|-------|-------------|
+| `company_id` | PitchBook ID |
+| `company_name` | Company name from input |
+| `company_name_verified` | Name from profile page |
+| `employees` | Employee count |
+| `post_valuation` | Post-money valuation |
+| `total_raised` | Total funding raised |
+| `total_funding_rounds` | Number of funding rounds |
+| `last_round_type` | Type of most recent round |
+| `last_round_date` | Date of most recent round |
+| `last_round_amount` | Amount of most recent round |
+| `total_investors` | Number of investors |
+| `top_investors` | Top 10 investors |
+| `key_executives` | Top 5 executives |
+| `funding_rounds_detail` | JSON of all funding rounds |
+| `investor_details` | JSON of all investors |
+| `executive_details` | JSON of all executives |
+
+---
+
 ## Output
 
-The script creates a CSV file with:
+The search scraper creates a CSV file with:
 - All columns from the Pitchbook search results table
 - One row per result
 - UTF-8 encoding with BOM for Excel compatibility
